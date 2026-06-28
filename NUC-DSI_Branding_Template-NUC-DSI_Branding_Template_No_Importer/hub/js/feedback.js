@@ -1,0 +1,1 @@
+/* feedback.js — stub placeholder */

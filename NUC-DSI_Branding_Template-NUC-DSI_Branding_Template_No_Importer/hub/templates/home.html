@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}[App Name]{% endblock %}
+
+{% block content %}
+<div class="hub-page home-page">
+    <div class="hub-container">
+        <div class="home-hero">
+            <div class="home-hero-brand">
+                <img src="{% static 'img/EntergyLogo_MAIN_Color.png' %}" alt="Company Logo" class="home-hero-logo"
+                     data-guide="Company Logo | file: templates/home.html | change: Replace the &lt;img&gt; src with your company logo file. Add the image to static/img/ and update the src attribute.">
+                <!-- Generic favicon placeholder — replace with your app icon -->
+                <div class="home-hero-badge" role="img" aria-label="App icon placeholder"
+                     data-guide="App Icon (hero) | file: templates/home.html | change: Replace the SVG inside .app-logo-badge with your app icon image or a custom SVG. You can use an &lt;img&gt; tag pointing to static/img/your-icon.png instead.">
+                    <div class="app-logo-badge">
+                        <div class="app-logo-inner">
+                            <svg class="app-logo-mark" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                                <rect x="8" y="8" width="44" height="44" rx="10" fill="#e8e8e8" stroke="#cccccc" stroke-width="2"/>
+                                <text x="30" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#aaaaaa" font-family="sans-serif">?</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <h1 class="home-hero-title"
+                data-guide="App Name (hero title) | file: templates/home.html | change: Replace '[App Name]' text here. Also update it in base.html and the &lt;title&gt; block.">[App Name]</h1>
+            <p class="home-hero-subtitle"
+               data-guide="App Description | file: templates/home.html | change: Replace the subtitle text with a 1-2 sentence description of what your application does.">App SHORT description here &mdash; replace this with a brief summary of what your application does.</p>
+        </div>
+
+        <div class="guide-section">
+            <a href="{% url 'how_to_apply' %}" class="guide-toggle-btn" style="text-decoration:none;">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+                How to Apply This Template
+            </a>
+        </div>
+
+        {% for product in products %}
+        <section class="home-hub-section"
+                 data-guide="Product Section: {{ product.name }} | file: hub/product_data.py | change: Edit the 'name' and 'description' fields in the PRODUCTS list to rename this section. Add or remove subproducts in the 'subproducts' list.">
+            <div class="home-hub-header">
+                <a href="{% if product.url_name %}{% url product.url_name %}{% else %}#{% endif %}" class="home-hub-title-link">
+                    <h2 class="home-hub-title">{{ product.name }}</h2>
+                    <span class="home-hub-arrow" aria-hidden="true">&#8250;</span>
+                </a>
+                <p class="home-hub-subtitle">{{ product.description }}</p>
+            </div>
+            {% include '_hub_cards.html' with subproducts=product.subproducts %}
+        </section>
+        {% endfor %}
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,677 @@
+<!-- DSI-BASE -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}[App Name]{% endblock %}</title>
+    {% load static %}
+    <link rel="icon" type="image/x-icon" href="{% static 'img/favicon.ico' %}?v=4">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32x32.png' %}?v=4">
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'img/favicon-16x16.png' %}?v=4">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'img/apple-touch-icon.png' %}?v=4">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+    {% block extra_head %}{% endblock %}
+    {{ extra_head_injected|safe }}
+    <style>
+    /* ── Django Reference Modal ─────────────────────────────── */
+    #django-ref-modal{position:fixed;inset:0;background:rgba(0,0,0,.52);z-index:9100;display:flex;align-items:center;justify-content:center;}
+    #django-ref-modal.hidden{display:none;}
+    .dj-panel{background:#fff;border-radius:10px;width:min(780px,96vw);max-height:88vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 40px rgba(0,0,0,.28);font-family:inherit;}
+    .dj-hdr{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid #e5e7eb;background:#1a1a2e;}
+    .dj-hdr h3{margin:0;font-size:.95rem;font-weight:600;color:#e2e8f0;letter-spacing:.02em;}
+    .dj-hdr-close{background:none;border:none;color:#94a3b8;cursor:pointer;font-size:1.4rem;line-height:1;padding:0 4px;}
+    .dj-hdr-close:hover{color:#fff;}
+    .dj-body{display:flex;flex:1;overflow:hidden;}
+    .dj-diag{display:flex;flex-direction:column;align-items:center;padding:18px 14px;overflow-y:auto;min-width:210px;width:210px;border-right:1px solid #e5e7eb;background:#f8fafc;gap:0;}
+    .dj-cloud-wrap{border:1.5px dashed #94a3b8;border-radius:10px;padding:8px 8px 5px;width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;}
+    .dj-cloud-lbl{font-size:.65rem;color:#94a3b8;margin-bottom:5px;display:block;text-align:center;}
+    .dj-node{background:#fff;border:1.5px solid #cbd5e1;border-radius:7px;padding:8px 12px;cursor:pointer;text-align:center;width:100%;box-sizing:border-box;transition:border-color .15s,background .15s,box-shadow .15s;}
+    .dj-node:hover{border-color:#6366f1;background:#eef2ff;}
+    .dj-node.active{border-color:#6366f1;background:#eef2ff;box-shadow:0 0 0 3px rgba(99,102,241,.18);}
+    .dj-node-icon{font-size:1rem;margin-bottom:2px;}
+    .dj-node-file{font-size:.65rem;color:#94a3b8;font-family:monospace;margin-bottom:1px;}
+    .dj-node-name{font-size:.82rem;font-weight:600;color:#1e293b;}
+    .dj-arr{width:2px;height:18px;background:#cbd5e1;margin:0 auto;position:relative;}
+    .dj-arr::after{content:'';position:absolute;bottom:-5px;left:-4px;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #cbd5e1;}
+    .dj-arr-lbl{font-size:.63rem;color:#94a3b8;text-align:center;display:block;margin:-1px 0;}
+    .dj-branch{display:flex;align-items:flex-start;width:100%;}
+    .dj-branch-view{flex:1;display:flex;flex-direction:column;align-items:center;}
+    .dj-branch-conn{display:flex;flex-direction:column;align-items:center;padding-top:20px;width:32px;}
+    .dj-branch-h{height:2px;width:100%;background:#cbd5e1;position:relative;}
+    .dj-branch-h::after{content:'';position:absolute;right:-5px;top:-4px;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:6px solid #cbd5e1;}
+    .dj-branch-hlbl{font-size:.6rem;color:#94a3b8;margin-top:3px;white-space:nowrap;}
+    .dj-branch-tmpl{width:105px;display:flex;flex-direction:column;align-items:center;padding-top:10px;}
+    .dj-tips{flex:1;padding:20px;overflow-y:auto;min-width:0;}
+    .dj-tips-ph{color:#94a3b8;font-size:.85rem;text-align:center;margin-top:50px;line-height:1.6;}
+    .dj-tips h4{margin:0 0 4px;font-size:.95rem;font-weight:700;color:#1e293b;}
+    .dj-tips-file{font-family:monospace;font-size:.72rem;color:#6366f1;margin-bottom:14px;display:block;}
+    .dj-rule{margin-bottom:12px;border-left:3px solid #e0e7ff;padding-left:10px;}
+    .dj-rule-t{font-size:.8rem;font-weight:600;color:#3730a3;margin-bottom:2px;}
+    .dj-rule-b{font-size:.8rem;color:#374151;line-height:1.5;}
+    .dj-rule-b code{background:#f1f5f9;border-radius:3px;padding:1px 4px;font-size:.76rem;color:#be185d;font-family:monospace;}
+    .dj-summary{font-size:.82rem;color:#374151;line-height:1.6;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #e5e7eb;}
+    /* ── Template Tutorial Tour ─────────────────────────────── */
+    #tourOverlay{position:fixed;inset:0;z-index:10000;pointer-events:all;}
+    .tour-spotlight{position:relative;z-index:10002!important;border-radius:6px;box-shadow:0 0 0 4px #6366f1,0 0 0 9999px rgba(10,10,20,.7);transition:box-shadow .2s;pointer-events:none;}
+    #tourCard{position:fixed;z-index:10003;width:340px;background:#fff;border-radius:.6rem;box-shadow:0 8px 32px rgba(0,0,0,.35);overflow:hidden;}
+    #tourCard .tc-hdr{background:linear-gradient(135deg,#1a1a2e,#3730a3);color:#fff;padding:.85rem 1.1rem .7rem;}
+    #tourCard .tc-hdr h6{margin:0;font-weight:700;font-size:.95rem;}
+    #tourCard .tc-badge{font-size:.68rem;opacity:.7;margin-bottom:.2rem;}
+    #tourCard .tc-body{padding:.9rem 1.1rem;font-size:.88rem;color:#333;line-height:1.55;}
+    #tourCard .tc-body code{background:#f1f5f9;border-radius:3px;padding:1px 4px;font-size:.78rem;color:#be185d;}
+    #tourCard .tc-body pre{background:#f1f5f9;border-radius:4px;padding:8px 10px;font-size:.8rem;overflow-x:auto;margin:.5rem 0;}
+    #tourCard .tc-body ol,#tourCard .tc-body ul{margin:.4rem 0;}
+    #tourCard .tc-footer{padding:.6rem 1.1rem .8rem;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #eee;gap:.5rem;}
+    #tourCard .tc-dots{display:flex;gap:5px;flex-wrap:wrap;max-width:120px;}
+    #tourCard .tc-dot{width:7px;height:7px;border-radius:50%;background:#ddd;transition:background .2s;}
+    #tourCard .tc-dot.active{background:#6366f1;}
+    #tourCard.tc-centered{width:440px;top:50%!important;left:50%!important;transform:translate(-50%,-50%)!important;}
+    .tc-btn{border:1px solid #cbd5e1;background:#fff;border-radius:5px;padding:4px 12px;font-size:.8rem;cursor:pointer;font-family:inherit;}
+    .tc-btn:hover{background:#f1f5f9;}
+    .tc-btn-next{background:#6366f1;color:#fff;border-color:#6366f1;font-weight:600;}
+    .tc-btn-next:hover{background:#4f46e5;border-color:#4f46e5;color:#fff;}
+    /* ── Dev Tools Dropdown ─────────────────────────────── */
+    .dev-tools-wrap{position:relative;display:inline-flex;}
+    .dev-tools-btn.dt-guide-on{box-shadow:0 0 0 2px #6366f1!important;border-radius:6px;}
+    #dev-tools-dropdown{position:absolute;top:calc(100% + 6px);right:0;background:#fff;border:1px solid #e2e8f0;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.18);min-width:200px;z-index:500;overflow:hidden;padding:4px 0;}
+    #dev-tools-dropdown.hidden{display:none;}
+    .dtd-item{display:flex;align-items:center;gap:9px;padding:9px 14px;cursor:pointer;font-size:.82rem;color:#374151;background:none;border:none;width:100%;text-align:left;font-family:inherit;transition:background .1s;}
+    .dtd-item:hover{background:#f8fafc;}
+    .dtd-item svg{flex-shrink:0;color:#6b7280;}
+    .dtd-badge{font-size:.68rem;padding:1px 7px;border-radius:10px;font-weight:600;margin-left:auto;white-space:nowrap;}
+    .dtd-badge.dtd-off{background:#f1f5f9;color:#94a3b8;}
+    .dtd-badge.dtd-on{background:#eef2ff;color:#6366f1;}
+    .dtd-divider{height:1px;background:#f1f5f9;margin:3px 0;}
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-top">
+            <div class="header-brand">
+                <a href="{% url 'index' %}" class="header-brand-link" title="App Home">
+                <img src="{% static 'img/EntergyLogo_MAIN_White.png' %}" alt="Entergy" class="company-logo"
+                     data-guide="Company Logo (header) | file: templates/base.html | change: Replace the img src with your company logo. Add the file to static/img/ and update the src attribute here.">
+                <div class="brand-divider"></div>
+                <div class="header-titles">
+                    <div class="app-logo-column"
+                         data-guide="App Icon (header) | file: templates/base.html | change: Replace the SVG inside .app-logo-column with your app icon. Swap the SVG for an &lt;img&gt; tag pointing to static/img/your-icon.png, or customize the SVG shape and colors.">
+                        <!-- Generic logo placeholder — replace with your app logo -->
+                        <svg width="36" height="36" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <rect width="36" height="36" rx="6" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
+                            <text x="18" y="25" text-anchor="middle" font-size="16" font-weight="700" fill="white" font-family="sans-serif" opacity="0.85">?</text>
+                        </svg>
+                    </div>
+                    <div class="header-text-column">
+                        <div class="header-title-row">
+                            <span class="app-name-text"
+                                  data-guide="App Name (header) | file: templates/base.html | change: Replace '[App Name]' with your application's name. Also update it in the hero on home.html and in the &lt;title&gt; block.">[App Name]</span>
+                        </div>
+                        <div class="header-subtitle-row">
+                            <span class="header-subtitle"
+                                  data-guide="Header Subtitle | file: templates/base.html | change: Replace 'Data Strategy & Innovation' with your team or group name, or remove this element entirely.">Data Strategy & Innovation</span>
+                        </div>
+                    </div>
+                </div>
+                </a>
+            </div>
+            <div class="header-right">
+                <div class="dev-tools-wrap" id="dev-tools-wrap">
+                    <button type="button" id="dev-tools-btn" class="header-feedback-btn dev-tools-btn" title="Developer tools">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+                        Dev
+                        <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" style="margin-left:1px;opacity:.7"><path d="M7 10l5 5 5-5z"/></svg>
+                    </button>
+                    <div id="dev-tools-dropdown" class="hidden">
+                        <button type="button" class="dtd-item" id="dtd-guide-toggle">
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                            <span>Customization Guide</span>
+                            <span class="dtd-badge dtd-off" id="dtd-guide-badge">Off</span>
+                        </button>
+                        <div class="dtd-divider"></div>
+                        <button type="button" class="dtd-item" id="dtd-tutorial">
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></svg>
+                            <span>Template Tutorial</span>
+                        </button>
+                        <button type="button" class="dtd-item" id="dtd-django-ref">
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>
+                            <span>Django Reference</span>
+                        </button>
+                    </div>
+                </div>
+                <button type="button" id="general-feedback-btn" class="header-feedback-btn" title="Send feedback"
+                        data-guide="Header Button 2 | file: templates/base.html | change: Replace 'Button 2' with your label. Wire up click behavior in static/js/ or remove this button if not needed.">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+                    Button 2
+                </button>
+                <div class="header-user">
+                    {% if request.user_email %}
+                        <span class="header-user-name">{{ request.user_name|default:request.user_email }}</span>
+                    {% elif request.beta_user %}
+                        <span class="header-user-name">{{ request.beta_user }}</span>
+                    {% endif %}
+                    {% if request.user.is_authenticated %}
+                    <a href="{% url 'logout' %}" class="header-logout"
+                       data-guide="Auth Button | file: templates/base.html | change: When SSO is wired up, replace request.user.is_authenticated with your SSO session check. The logout URL already routes to Django's LogoutView.">Log out</a>
+                    {% else %}
+                    <a href="{% url 'login' %}" class="header-logout"
+                       data-guide="Auth Button | file: templates/base.html | change: When SSO is wired up, replace request.user.is_authenticated with your SSO session check. The login URL routes to Django's LoginView.">Log in</a>
+                    {% endif %}
+                </div>
+                <button type="button" class="nav-collapse-btn" id="nav-collapse-btn" title="Toggle navigation">&#9650;</button>
+            </div>
+        </div>
+        <nav class="header-nav" id="header-nav" aria-label="Primary">
+            <a href="{% url 'subproduct1' %}" class="header-nav-item {% if active_product == 'subproduct1' %}active{% endif %}"
+               data-guide="Nav Item 1 | file: hub/product_data.py | change: Edit the first product's 'name' field to rename this nav item. Update 'url_name' if you also want to change the URL slug (also update urls.py).">
+                Subproduct1
+            </a>
+            <span class="header-nav-divider" aria-hidden="true"></span>
+            <a href="{% url 'subproduct2' %}" class="header-nav-item {% if active_product == 'subproduct2' %}active{% endif %}"
+               data-guide="Nav Item 2 | file: hub/product_data.py | change: Edit the second product's 'name' field to rename this nav item.">
+                Subproduct2
+            </a>
+            <span class="header-nav-divider" aria-hidden="true"></span>
+            <a href="{% url 'subproduct3' %}" class="header-nav-item {% if active_product == 'subproduct3' %}active{% endif %}"
+               data-guide="Nav Item 3 | file: hub/product_data.py | change: Edit the third product's 'name' field to rename this nav item.">
+                Subproduct3
+            </a>
+        </nav>
+    </header>
+    <div class="disclaimer-banner" id="disclaimer-banner" role="note" aria-label="Beta system notice"
+         data-guide="Disclaimer Banner | file: templates/base.html | change: Edit the text inside the &lt;span&gt; to your own disclaimer. Remove this entire &lt;div&gt; block (and its &lt;script&gt; below it) if you don't need a banner.">
+      <span><strong>Generic Disclaimer:</strong> Not for Operational Use. Documents are static uploads from eB and may not reflect the latest approved revision. Version-controlled ingestion is planned once the eB cloud migration is complete.</span>
+      <button type="button" class="disclaimer-dismiss" aria-label="Dismiss notice">&times;</button>
+    </div>
+    <script nonce="{{ request.csp_nonce }}">
+    (function() {
+      var banner = document.getElementById('disclaimer-banner');
+      if (sessionStorage.getItem('bannerDismissed')) { banner.style.display = 'none'; return; }
+      var btn = banner.querySelector('.disclaimer-dismiss');
+      btn.addEventListener('click', function() {
+        banner.style.display = 'none';
+        sessionStorage.setItem('bannerDismissed', '1');
+      });
+    })();
+    </script>
+    <div id="general-feedback-panel" class="general-feedback-panel hidden">
+        <div class="gfp-header">
+            <h4>Send Feedback</h4>
+            <button type="button" class="gfp-close">&times;</button>
+        </div>
+        <div class="gfp-body">
+            <div class="gfp-categories">
+                <label><input type="radio" name="gfp-cat" value="bug"> Bug Report</label>
+                <label><input type="radio" name="gfp-cat" value="feature"> Feature Request</label>
+                <label><input type="radio" name="gfp-cat" value="improvement"> Improvement</label>
+                <label><input type="radio" name="gfp-cat" value="other" checked> General</label>
+            </div>
+            <textarea id="gfp-comment" placeholder="Tell us what's on your mind..." rows="3" maxlength="2000"></textarea>
+            <div class="gfp-screenshot">
+                <label class="gfp-screenshot-label">
+                    <input type="file" id="gfp-screenshot" accept="image/*" hidden>
+                    <span class="gfp-screenshot-btn">Attach Screenshot</span>
+                </label>
+                <span id="gfp-screenshot-name" class="gfp-screenshot-name"></span>
+                <button type="button" id="gfp-screenshot-clear" class="gfp-screenshot-clear hidden">&times;</button>
+            </div>
+            <button type="button" id="gfp-submit" class="gfp-btn-submit">Submit</button>
+        </div>
+    </div>
+    <!-- Django Architecture Reference Modal -->
+    <div id="django-ref-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="dj-modal-title">
+      <div class="dj-panel">
+        <div class="dj-hdr">
+          <h3 id="dj-modal-title">Django Architecture — Quick Reference</h3>
+          <button type="button" class="dj-hdr-close" id="dj-modal-close" aria-label="Close">&times;</button>
+        </div>
+        <div class="dj-body">
+          <div class="dj-diag">
+            <div class="dj-cloud-wrap">
+              <span class="dj-cloud-lbl">☁ Internet</span>
+              <div class="dj-node" data-node="browser">
+                <div class="dj-node-icon">🌐</div>
+                <div class="dj-node-file">client</div>
+                <div class="dj-node-name">Web Browser</div>
+              </div>
+            </div>
+            <div class="dj-arr"></div>
+            <span class="dj-arr-lbl">HTTP request</span>
+            <div class="dj-arr" style="height:10px;"></div>
+            <div class="dj-node" data-node="urls" style="width:100%;box-sizing:border-box;">
+              <div class="dj-node-icon">📋</div>
+              <div class="dj-node-file">urls.py</div>
+              <div class="dj-node-name">URL Dispatcher</div>
+            </div>
+            <div class="dj-arr"></div>
+            <span class="dj-arr-lbl">routes to</span>
+            <div class="dj-arr" style="height:10px;"></div>
+            <div class="dj-branch">
+              <div class="dj-branch-view">
+                <div class="dj-node" data-node="view" style="width:100%;box-sizing:border-box;">
+                  <div class="dj-node-icon">⚙️</div>
+                  <div class="dj-node-file">views.py</div>
+                  <div class="dj-node-name">View</div>
+                </div>
+              </div>
+              <div class="dj-branch-conn">
+                <div class="dj-branch-h" style="position:relative;"></div>
+                <span class="dj-branch-hlbl">renders</span>
+              </div>
+              <div class="dj-branch-tmpl">
+                <div class="dj-node" data-node="template">
+                  <div class="dj-node-icon">📄</div>
+                  <div class="dj-node-file">templates/</div>
+                  <div class="dj-node-name">Template</div>
+                </div>
+              </div>
+            </div>
+            <div class="dj-arr"></div>
+            <span class="dj-arr-lbl">ORM queries</span>
+            <div class="dj-arr" style="height:10px;"></div>
+            <div class="dj-node" data-node="model" style="width:100%;box-sizing:border-box;">
+              <div class="dj-node-icon">🗂️</div>
+              <div class="dj-node-file">models.py</div>
+              <div class="dj-node-name">Model</div>
+            </div>
+            <div class="dj-arr"></div>
+            <span class="dj-arr-lbl">SQL</span>
+            <div class="dj-arr" style="height:10px;"></div>
+            <div class="dj-node" data-node="db" style="width:100%;box-sizing:border-box;">
+              <div class="dj-node-icon">🗄️</div>
+              <div class="dj-node-file">SQLite / PostgreSQL</div>
+              <div class="dj-node-name">Database</div>
+            </div>
+          </div>
+          <div class="dj-tips" id="dj-tips-panel">
+            <p class="dj-tips-ph">← Click any component<br>to see thumb rules</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Tour overlay + card -->
+    <div id="tourOverlay" style="display:none" onclick="if(event.target===this)tourStep(1)"></div>
+    <div id="tourCard" style="display:none">
+      <div class="tc-hdr">
+        <div class="tc-badge" id="tcBadge"></div>
+        <h6 id="tcTitle"></h6>
+      </div>
+      <div class="tc-body" id="tcBody"></div>
+      <div class="tc-footer">
+        <button class="tc-btn" id="tcSkip" onclick="endTour()">Skip</button>
+        <div class="tc-dots" id="tcDots"></div>
+        <div style="display:flex;gap:6px;">
+          <button class="tc-btn" id="tcBack" onclick="tourStep(-1)">Back</button>
+          <button class="tc-btn tc-btn-next" id="tcNext" onclick="tourStep(1)">Next</button>
+        </div>
+      </div>
+    </div>
+    <div class="app-container">
+        <main class="main-content">
+            {% if injected_content %}
+                {{ injected_content|safe }}
+            {% else %}
+                {% block content %}{% endblock %}
+            {% endif %}
+        </main>
+    </div>
+    <footer data-guide="Footer | file: templates/base.html | change: Edit the text inside &lt;footer&gt; to reflect your app name, team name, and platform. Replace 'AWS Bedrock' with your backend tech, or remove that phrase entirely.">
+        <p>[App Name] <span class="footer-separator">|</span> Built by <span class="footer-highlight">Data Strategy & Innovation</span> <span class="footer-separator">|</span> Powered by AWS Bedrock</p>
+    </footer>
+    {% load static %}
+    <div id="kb-coverage-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="kb-coverage-title">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <h2 id="kb-coverage-title">Knowledge Base Coverage</h2>
+                <button type="button" id="kb-coverage-close" class="modal-close-btn" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-datasource-note">Documents are sourced from eB as static uploads and may not reflect the latest approved revision. Automated version control and real-time ingestion are planned once the eB cloud migration is complete.</p>
+                <div id="kb-coverage-body">
+                    <!-- Populated by kb-coverage.js -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <p class="coverage-feedback-note">Something broken or an idea worth sharing? Use the <strong>Feedback</strong> button — bug reports, feature requests, and workflow ideas are all welcome. More detail helps us move faster.</p>
+                <div class="modal-footer-actions">
+                    <span class="modal-updated" id="kb-coverage-updated"></span>
+                    <button type="button" id="kb-coverage-dismiss" class="btn-primary-modal">Got it</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="{% static 'js/guide.js' %}"></script>
+    <script src="{% static 'js/toast.js' %}"></script>
+    <script src="{% static 'js/resize-panes.js' %}"></script>
+    <script src="{% static 'js/autocomplete.js' %}"></script>
+    <script src="{% static 'js/chat-ui.js' %}"></script>
+    <script src="{% static 'js/chat-controller.js' %}"></script>
+    <script src="{% static 'js/feedback.js' %}"></script>
+    <script src="{% static 'js/kb-coverage.js' %}"></script>
+    {% block extra_scripts %}{% endblock %}
+    <script nonce="{{ request.csp_nonce }}">
+    {% verbatim %}
+    (function(){
+      var TIPS={
+        browser:{title:'Web Browser',file:'client-side',
+          s:'The client that starts every interaction. It sends an HTTP request to your server (GET to fetch a page, POST to submit data) and renders the HTML response it gets back. Django never runs inside the browser — it only generates what the browser displays.',
+          rules:[
+          {t:'GET vs POST',b:'GET fetches data — params in the URL, safe to bookmark. POST submits data in the request body. Use <code>if request.method == "POST"</code> to branch inside a view.'},
+          {t:'CSRF Token',b:'Every POST form needs <code>{% csrf_token %}</code> inside the <code>&lt;form&gt;</code> tag. Django middleware rejects POST requests without a valid token by default.'},
+          {t:'Status Codes',b:'<code>200</code> OK · <code>302</code> redirect (use after a successful POST) · <code>404</code> not found · <code>500</code> server error. Return <code>redirect(\'view_name\')</code> to send a 302.'},
+          {t:'Query Strings',b:'Appended as <code>?key=value&key2=value2</code>. Read in a view with <code>request.GET.get(\'key\')</code>. Never use query strings for sensitive data.'},
+        ]},
+        urls:{title:'URL Dispatcher',file:'urls.py',
+          s:'The traffic cop of your app. Every URL your site responds to must be registered here. Django reads the list top-to-bottom and hands off to the first view whose pattern matches the incoming path. No match → automatic 404. The root <code>urls.py</code> typically uses <code>include()</code> to delegate to each app\'s own URL file.',
+          rules:[
+          {t:'path() basics',b:'<code>path(\'about/\', views.about, name=\'about\')</code>. Always end with a trailing slash. The <code>name=</code> argument lets templates call <code>{% url \'about\' %}</code>.'},
+          {t:'Capturing URL segments',b:'<code>path(\'item/&lt;int:pk&gt;/\', views.detail)</code> extracts <code>pk</code> and passes it as a kwarg to the view. Converters: <code>&lt;int:&gt;</code> <code>&lt;str:&gt;</code> <code>&lt;slug:&gt;</code> <code>&lt;uuid:&gt;</code>.'},
+          {t:'App namespaces',b:'Set <code>app_name = \'myapp\'</code> at the top of the app\'s <code>urls.py</code>. Then reference views as <code>{% url \'myapp:view_name\' %}</code> to avoid name collisions across apps.'},
+          {t:'include()',b:'<code>path(\'blog/\', include(\'blog.urls\'))</code> in the root <code>urls.py</code> delegates all <code>/blog/…</code> paths to the app. Keeps each app\'s routing self-contained.'},
+        ]},
+        view:{title:'View',file:'views.py',
+          s:'The brain of each page. A view receives the HTTP request, runs your business logic (query the database, process a form, call an external API), builds a context dictionary of data to display, and returns an HTTP response — usually by rendering a template with that context. Think of it as the glue between the URL, the data, and the presentation.',
+          rules:[
+          {t:'Every view: request in, response out',b:'A function-based view receives a <code>request</code> object and must return an <code>HttpResponse</code>. <code>render(request, \'page.html\', context)</code> is the standard shortcut.'},
+          {t:'Context dictionary',b:'Data reaches the template through the context dict: <code>render(request, \'page.html\', {\'items\': queryset})</code>. Dict keys become template variables: <code>{{ items }}</code>.'},
+          {t:'Useful request attributes',b:'<code>request.method</code> · <code>request.GET</code> · <code>request.POST</code> · <code>request.user</code> · <code>request.FILES</code>. Always guard form processing with <code>if request.method == "POST"</code>.'},
+          {t:'Post/Redirect/Get (PRG)',b:'After a successful POST, return <code>return redirect(\'view_name\')</code> instead of rendering directly. This prevents duplicate submissions when the user refreshes the page.'},
+        ]},
+        template:{title:'Template',file:'templates/*.html',
+          s:'The presentation layer. Plain HTML enriched with Django\'s template language for dynamic content. The view passes a context dict; the template slots values into <code>{{ variables }}</code>, loops with <code>{% for %}</code>, and branches with <code>{% if %}</code>. No business logic belongs here — if you\'re doing heavy computation in a template, move it to the view.',
+          rules:[
+          {t:'Template inheritance',b:'Child template: <code>{% extends \'base.html\' %}</code> then override slots with <code>{% block content %}…{% endblock %}</code>. The base defines the shell; blocks are the injection points.'},
+          {t:'Variables, tags, filters',b:'<code>{{ var }}</code> outputs a value. <code>{% tag %}</code> runs logic (if, for, url, load…). <code>{{ var|filter }}</code> transforms output — <code>|date:\"Y-m-d\"</code> · <code>|default:\"—\"</code> · <code>|truncatewords:20</code>.'},
+          {t:'Static files',b:'Add <code>{% load static %}</code> near the top, then use <code>{% static \'css/style.css\' %}</code>. Never hard-code paths — <code>STATIC_URL</code> in settings controls the prefix.'},
+          {t:'URL reverse in templates',b:'<code>{% url \'app:view_name\' %}</code> generates the href at render time. With an argument: <code>{% url \'detail\' pk=item.pk %}</code>. Avoids broken links when URL patterns change.'},
+        ]},
+        model:{title:'Model',file:'models.py',
+          s:'The data layer. Each class maps to one database table and each field maps to a column. Django\'s ORM (Object-Relational Mapper) lets you create, read, update, and delete rows using Python objects instead of writing raw SQL. After changing a model, run <code>makemigrations</code> and <code>migrate</code> to apply the schema change to the database.',
+          rules:[
+          {t:'One class = one table',b:'Each model class maps to a database table; fields become columns. Example: <code>class Article(models.Model): title = models.CharField(max_length=200)</code>.'},
+          {t:'Key field types',b:'<code>CharField</code> (short text, requires <code>max_length</code>) · <code>TextField</code> (long text) · <code>IntegerField</code> · <code>BooleanField</code> · <code>DateTimeField(auto_now_add=True)</code> · <code>ForeignKey</code> (relation, requires <code>on_delete=</code>).'},
+          {t:'QuerySet API',b:'<code>.all()</code> every row · <code>.filter(status=\'active\')</code> WHERE clause · <code>.get(pk=1)</code> single row (raises if not found) · <code>.order_by(\'-created\')</code> · <code>.values(\'id\',\'name\')</code> · chain calls to build up queries.'},
+          {t:'Migrations workflow',b:'After any model change: <code>python manage.py makemigrations</code> then <code>python manage.py migrate</code>. Migration files are version-controlled SQL — never edit an already-applied migration.'},
+        ]},
+        db:{title:'Database',file:'settings.py → DATABASES',
+          s:'Persistent storage for all app data. Django abstracts the specific engine behind a uniform ORM interface — you can swap SQLite (local dev, zero setup, single file) for PostgreSQL (production, concurrent writes, full SQL feature set) by changing one block in <code>settings.py</code> without touching any query code.',
+          rules:[
+          {t:'Dev vs Prod engines',b:'SQLite (<code>db.sqlite3</code>) for local dev — zero setup, file-based. PostgreSQL for production. Swap the engine in <code>settings.DATABASES</code>; all ORM calls stay the same.'},
+          {t:'ORM handles the SQL',b:'You rarely write raw SQL. The QuerySet API translates to SQL automatically. For complex cases use <code>Model.objects.raw(\'SELECT …\')</code> or <code>connection.cursor()</code>, but prefer the ORM.'},
+          {t:'Handy management commands',b:'<code>python manage.py dbshell</code> opens the DB CLI (sqlite3 or psql). <code>python manage.py inspectdb</code> reverse-engineers models from an existing schema.'},
+          {t:'Atomic transactions',b:'Wrap multi-step writes with <code>@transaction.atomic</code> or <code>with transaction.atomic():</code>. If any operation inside raises an exception, all changes in the block are rolled back.'},
+        ]},
+      };
+      function renderTips(key){
+        var d=TIPS[key];if(!d)return;
+        var p=document.getElementById('dj-tips-panel');
+        var h='<h4>'+d.title+'</h4><code class="dj-tips-file">'+d.file+'</code>';
+        if(d.s)h+='<p class="dj-summary">'+d.s+'</p>';
+        d.rules.forEach(function(r){h+='<div class="dj-rule"><div class="dj-rule-t">'+r.t+'</div><div class="dj-rule-b">'+r.b+'</div></div>';});
+        p.innerHTML=h;
+      }
+      document.addEventListener('DOMContentLoaded',function(){
+        var modal=document.getElementById('django-ref-modal');
+        var closeBtn=document.getElementById('dj-modal-close');
+        if(!modal)return;
+        closeBtn.addEventListener('click',function(){modal.classList.add('hidden');});
+        modal.addEventListener('click',function(e){if(e.target===modal)modal.classList.add('hidden');});
+        document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.classList.contains('hidden'))modal.classList.add('hidden');});
+        modal.querySelectorAll('.dj-node').forEach(function(node){
+          node.addEventListener('click',function(e){
+            e.stopPropagation();
+            modal.querySelectorAll('.dj-node').forEach(function(n){n.classList.remove('active');});
+            node.classList.add('active');
+            renderTips(node.dataset.node);
+          });
+        });
+      });
+    })();
+    {% endverbatim %}
+    </script>
+    <script nonce="{{ request.csp_nonce }}">
+    {% verbatim %}
+    const TOUR_KEY='dsi_hub_tour_v1';
+    const TOUR_STEPS=[
+      {
+        target:null,
+        title:'Welcome to the DSI Hub Template',
+        body:`<p>This is the <strong>Entergy DSI Hub Template</strong> — a reusable Django shell that gives every DSI application a consistent header, navigation structure, and built-in tooling out of the box.</p>
+              <p>This walkthrough covers every customizable part of the template. Click <strong>Next</strong> to begin, or <strong>Skip</strong> to explore on your own and reopen this tour from the <strong>Tutorial</strong> button in the header.</p>`
+      },
+      {
+        target:'.company-logo',
+        title:'Company Logo',
+        body:`<p>The Entergy logo sits here in the top-left. To swap it: add your logo file to <code>static/img/</code>, then update the <code>src</code> attribute on this <code>&lt;img&gt;</code> tag in <code>templates/base.html</code>.</p>`
+      },
+      {
+        target:'.app-logo-column',
+        title:'App Icon',
+        body:`<p>This placeholder SVG is your app's icon. Replace the inline <code>&lt;svg&gt;</code> block inside <code>.app-logo-column</code> with an <code>&lt;img&gt;</code> tag pointing to your icon file, or customize the SVG shape and colors directly in <code>base.html</code>.</p>`
+      },
+      {
+        target:'.app-name-text',
+        title:'App Name',
+        body:`<p>Change <strong>[App Name]</strong> to your application's name. This <code>&lt;span&gt;</code> lives in <code>templates/base.html</code>. Also update the hero heading in <code>home.html</code> and the <code>&lt;title&gt;</code> block at the top of <code>base.html</code>.</p>`
+      },
+      {
+        target:'.header-subtitle',
+        title:'Header Subtitle',
+        body:`<p>Displays your team or group name below the app title. Replace <em>Data Strategy &amp; Innovation</em> with your own team name in <code>templates/base.html</code>, or remove the entire <code>&lt;span class="header-subtitle"&gt;</code> element if you don't need it.</p>`
+      },
+      {
+        target:'#dev-tools-btn',
+        title:'Dev Tools Menu',
+        body:`<p>Three developer utilities in one dropdown:</p>
+              <ul style="padding-left:1.3rem;margin:.4rem 0;line-height:1.9;">
+                <li><strong>Customization Guide</strong> — toggles hover tooltips on every customizable element. Hover anything to see the exact file and property to change. Toggle it off when you're done.</li>
+                <li><strong>Template Tutorial</strong> — replays this walkthrough at any time.</li>
+                <li><strong>Django Reference</strong> — opens the interactive MTV architecture diagram with code snippets for each layer.</li>
+              </ul>
+              <p>When you're ready to ship, delete the <code>&lt;div id="dev-tools-wrap"&gt;</code> block from <code>base.html</code> to remove this menu entirely.</p>`
+      },
+      {
+        target:'#general-feedback-btn',
+        title:'Header Action Buttons',
+        body:`<p>These placeholder buttons don't do anything by default. Wire them up in <code>static/js/feedback.js</code> (already loaded on every page) or add a new <code>.js</code> file and include it at the bottom of <code>base.html</code>.</p>
+              <p>To relabel a button, change its text node in <code>base.html</code>. To remove one, delete the entire <code>&lt;button&gt;</code> block.</p>`
+      },
+      {
+        target:'.header-user',
+        title:'User Display & Log In/Out',
+        body:`<p>Shows <strong>Log in</strong> or <strong>Log out</strong> based on Django's <code>request.user.is_authenticated</code>. When SSO is wired up, replace that check with your SSO session flag.</p>
+              <p>When the SSO middleware is active, the user's display name appears automatically via <code>request.user_name</code> or <code>request.beta_user</code>.</p>`
+      },
+      {
+        target:'#header-nav',
+        title:'Navigation Bar',
+        body:`<p><code>hub/product_data.py</code> is the single source of truth for all nav items. Edit the <code>PRODUCTS</code> list there and the nav, home page cards, and hub pages all update automatically — no template edits needed.</p>
+              <p>The <code>active_product</code> context variable (set in each view) controls which item is highlighted.</p>`
+      },
+      {
+        target:'#disclaimer-banner',
+        title:'Disclaimer Banner',
+        skipIfMissing:true,
+        body:`<p>Edit the text inside the <code>&lt;span&gt;</code> for your app's disclaimer. The dismiss button uses <code>sessionStorage</code> so the banner stays hidden for the rest of the browser session after the user closes it.</p>
+              <p>Don't need it? Delete the entire <code>.disclaimer-banner</code> <code>&lt;div&gt;</code> <em>and</em> the small <code>&lt;script&gt;</code> block directly below it in <code>base.html</code>.</p>`
+      },
+      {
+        target:'.main-content',
+        title:'Content Area',
+        body:`<p>Every page's content lands here. Child templates extend <code>base.html</code> and fill in the <code>{% block content %}{% endblock %}</code> slot.</p>`
+      },
+      {
+        target:'footer',
+        title:'Footer',
+        body:`<p>Update the app name, team name, and powered-by credit to reflect your project. Or remove the footer entirely — delete the <code>&lt;footer&gt;</code> tag in <code>base.html</code> and its matching styles in <code>static/css/style.css</code>.</p>`
+      },
+      {
+        target:null,
+        title:'Getting Listed in the DSI Applet Hub',
+        body:`<p>Your app stays its own standalone Django project — there is no code to merge. Once it is deployed, the DSI Applet Hub links to it by URL.</p>
+              <p>To get your app listed, provide the hub administrator with:</p>
+              <ol style="padding-left:1.3rem;margin:.5rem 0;">
+                <li>Your app's deployed URL (e.g. <code>https://myapp.entergy.com</code>)</li>
+                <li>A display name and one-sentence description for the hub card</li>
+                <li>Optional: individual URLs for each of your tools so the hub can deep-link directly</li>
+              </ol>
+              <p>The hub admin adds an entry to <code>product_data.py</code> on the hub and your app appears as a card.</p>`
+      },
+      {
+        target:null,
+        title:'Adding a Tutorial to Your App',
+        body:`<p>The tour system you're using right now is built into <code>base.html</code> — no external libraries needed. To add steps for your own imported app:</p>
+              <ol style="padding-left:1.3rem;margin:.5rem 0;">
+                <li>Open <code>templates/base.html</code> and find the <code>TOUR_STEPS</code> array in the tour script block.</li>
+                <li>Add step objects at the end of the array:<br><code>{ target: '#my-element', title: 'Title', body: '...' }</code></li>
+                <li>Use <code>target: null</code> for a centered card with no spotlight.</li>
+                <li>Add <code>skipIfMissing: true</code> if the element only exists on certain pages.</li>
+              </ol>
+              <p style="margin:.4rem 0 0;">Any button with <code>onclick="startTour()"</code> will replay the full tour. The tour key in <code>localStorage</code> is <code>dsi_hub_tour_v1</code> — bump the version string to force the tour to re-run for all users after a major update.</p>`
+      },
+      {
+        target:null,
+        title:"You're All Set",
+        body:`<p>Quick reference for where things live:</p>
+              <ul style="padding-left:1.3rem;margin:.4rem 0;line-height:1.9;">
+                <li><strong>Logo, app name, buttons, footer</strong> — <code>templates/base.html</code></li>
+                <li><strong>Nav items &amp; product cards</strong> — <code>hub/product_data.py</code></li>
+                <li><strong>Global styles</strong> — <code>static/css/style.css</code></li>
+                <li><strong>Hub registration</strong> — give your deployed URL to the hub admin (see How to Apply, Phase 3)</li>
+                <li><strong>This tour's steps</strong> — <code>TOUR_STEPS</code> in <code>base.html</code></li>
+              </ul>
+              <p style="margin:.5rem 0 0;font-size:.8rem;color:#6b7280;">Replay this tour anytime via <strong>Dev ▼ → Template Tutorial</strong> in the header.</p>`
+      },
+    ];
+
+    let _step=0,_spotEl=null;
+
+    function startTour(){_step=0;_renderStep();}
+
+    function endTour(){
+      localStorage.setItem(TOUR_KEY,'1');
+      document.getElementById('tourOverlay').style.display='none';
+      document.getElementById('tourCard').style.display='none';
+      _clearSpot();
+    }
+
+    function tourStep(dir){
+      _step+=dir;
+      if(_step<0)_step=0;
+      if(_step>=TOUR_STEPS.length){endTour();return;}
+      const s=TOUR_STEPS[_step];
+      if(s.skipIfMissing&&s.target&&!document.querySelector(s.target)){tourStep(dir);return;}
+      _renderStep();
+    }
+
+    function _clearSpot(){
+      if(_spotEl){_spotEl.classList.remove('tour-spotlight');_spotEl.style.pointerEvents='';_spotEl=null;}
+    }
+
+    function _renderStep(){
+      const s=TOUR_STEPS[_step];
+      const overlay=document.getElementById('tourOverlay');
+      const card=document.getElementById('tourCard');
+      const isLast=_step===TOUR_STEPS.length-1;
+      const isFirst=_step===0;
+      overlay.style.display='block';
+      card.style.display='block';
+      document.getElementById('tcBadge').textContent='Step '+(_step+1)+' of '+TOUR_STEPS.length;
+      document.getElementById('tcTitle').textContent=s.title;
+      document.getElementById('tcBody').innerHTML=s.body;
+      document.getElementById('tcNext').textContent=isLast?'Done':'Next';
+      document.getElementById('tcBack').style.display=isFirst?'none':'';
+      document.getElementById('tcSkip').style.display=isLast?'none':'';
+      const dots=document.getElementById('tcDots');
+      dots.innerHTML='';
+      TOUR_STEPS.forEach(function(_,i){
+        const d=document.createElement('div');
+        d.className='tc-dot'+(i===_step?' active':'');
+        dots.appendChild(d);
+      });
+      _clearSpot();
+      const el=s.target?document.querySelector(s.target):null;
+      if(!el){card.className='tc-centered';card.style.top=card.style.left=card.style.transform='';return;}
+      card.className='';
+      el.scrollIntoView({behavior:'smooth',block:'center'});
+      el.classList.add('tour-spotlight');
+      _spotEl=el;
+      setTimeout(function(){_posCard(el);},320);
+    }
+
+    function _posCard(el){
+      const card=document.getElementById('tourCard');
+      const r=el.getBoundingClientRect();
+      const cw=card.offsetWidth||340;
+      const ch=card.offsetHeight||200;
+      const vw=window.innerWidth;
+      const vh=window.innerHeight;
+      const pad=14;
+      let top,left;
+      if(r.bottom+ch+pad<vh){top=r.bottom+pad;left=Math.min(r.left,vw-cw-pad);}
+      else if(r.top-ch-pad>0){top=r.top-ch-pad;left=Math.min(r.left,vw-cw-pad);}
+      else if(r.right+cw+pad<vw){top=Math.max(pad,r.top);left=r.right+pad;}
+      else{top=Math.max(pad,r.top);left=r.left-cw-pad;}
+      left=Math.max(pad,left);top=Math.max(pad,top);
+      card.style.top=top+'px';card.style.left=left+'px';card.style.transform='none';
+    }
+
+    document.addEventListener('DOMContentLoaded',function(){
+      if(!localStorage.getItem(TOUR_KEY))startTour();
+    });
+    {% endverbatim %}
+    </script>
+    <script nonce="{{ request.csp_nonce }}">
+    (function(){
+      document.addEventListener('DOMContentLoaded',function(){
+        var btn=document.getElementById('dev-tools-btn');
+        var dd=document.getElementById('dev-tools-dropdown');
+        if(!btn||!dd)return;
+
+        btn.addEventListener('click',function(e){
+          e.stopPropagation();
+          dd.classList.toggle('hidden');
+        });
+
+        document.addEventListener('click',function(){
+          dd.classList.add('hidden');
+        });
+
+        function updateGuideBadge(){
+          var on=document.body.classList.contains('guide-active');
+          var badge=document.getElementById('dtd-guide-badge');
+          if(badge){badge.textContent=on?'On':'Off';badge.className='dtd-badge '+(on?'dtd-on':'dtd-off');}
+          btn.classList.toggle('dt-guide-on',on);
+        }
+
+        var guideItem=document.getElementById('dtd-guide-toggle');
+        if(guideItem){
+          guideItem.addEventListener('click',function(){
+            if(window.DSIGuide)window.DSIGuide.toggle();
+            updateGuideBadge();
+            dd.classList.add('hidden');
+          });
+        }
+
+        var tutorialItem=document.getElementById('dtd-tutorial');
+        if(tutorialItem){
+          tutorialItem.addEventListener('click',function(){
+            dd.classList.add('hidden');
+            if(typeof startTour==='function')startTour();
+          });
+        }
+
+        var djangoItem=document.getElementById('dtd-django-ref');
+        if(djangoItem){
+          djangoItem.addEventListener('click',function(){
+            dd.classList.add('hidden');
+            var modal=document.getElementById('django-ref-modal');
+            if(modal)modal.classList.remove('hidden');
+          });
+        }
+      });
+    })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# ============================================================
+# DSI Entergy Template — Base Package Requirements
+# ============================================================
+# This file is the single source of truth for the packages
+# installed when DSI_Entergy_Template_Setup.bat is run.
+#
+# Add or remove packages here as the team stack grows.
+# Use == to pin an exact version, >= to allow upgrades.
+#
+# The project importer (import_project.bat) also reads this
+# file to compare incoming project dependencies against the
+# base stack and flag any version conflicts.
+# ============================================================
+
+django>=4.2
+pandas>=2.0
+beautifulsoup4>=4.12   # used by template_tools/import_app.py for base.html analysis

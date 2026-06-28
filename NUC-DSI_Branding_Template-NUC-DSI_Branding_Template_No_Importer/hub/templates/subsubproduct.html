@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ subsubproduct.name }} - [App Name]{% endblock %}
+
+{% block content %}
+<div class="chat-container">
+
+    <!-- Session Sidebar — rename/remove if this page doesn't use a chat interface -->
+    <aside class="conversation-sidebar"
+           data-guide="Session Sidebar | file: templates/subsubproduct.html | change: This sidebar tracks saved sessions/history. If your tool doesn't need it, delete this entire &lt;aside&gt; block. Rename the heading below from 'Sessions' to whatever fits your use case.">
+        <div class="sidebar-header">
+            <h3>Sessions</h3>
+            <div class="sidebar-header-actions">
+                <button type="button" id="new-conversation" class="btn-new-conversation" title="New Session"
+                        data-guide="New Session Button | file: templates/subsubproduct.html | change: Rename the label and title attribute to match your use case (e.g. '+ New Query', '+ New Report'). Wire up the click handler in your JS.">
+                    + New
+                </button>
+                <button type="button" id="btn-clear-all-conversations"
+                        class="btn-clear-all-conversations" title="Delete all sessions"
+                        data-guide="Clear All Button | file: templates/subsubproduct.html | change: Rename the title attribute to match your use case. Wire up the click handler in your JS to clear stored sessions.">
+                    Clear All
+                </button>
+            </div>
+        </div>
+        <div id="conversation-list" class="conversation-list">
+            <p class="empty-message">Start a new session</p>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="chat-main">
+
+        <!-- Subnav: built from product_data — update names there, not here -->
+        <div class="hub-source-subnav"
+             data-guide="Sub-navigation Bar | file: hub/product_data.py | change: Tab labels here come from the 'name' fields of each subsubproduct in the PRODUCTS list. Edit them there and all pages using this nav update automatically.">
+            <a href="{% if product.url_name %}{% url product.url_name %}{% else %}#{% endif %}" class="hub-source-subnav-back">{{ product.name }}</a>
+            <span class="hub-source-subnav-sep" aria-hidden="true">&#8250;</span>
+            {% for sub in product.subproducts %}
+            <a href="{% if sub.url_name %}{% url sub.url_name %}{% else %}#{% endif %}"
+               class="hub-source-subnav-item{% if sub.url_name == subsubproduct.url_name %} hub-source-subnav-active{% endif %}">
+                {{ sub.name }}
+            </a>
+            {% endfor %}
+        </div>
+
+        <!-- Messages / Welcome Area -->
+        <div id="messages-container" class="messages-container">
+            <div class="welcome-message">
+                <img src="{% static 'img/EntergyLogo_MAIN_Color.png' %}" alt="Logo" class="welcome-logo"
+                     data-guide="Company Logo | file: templates/subsubproduct.html | change: Replace the img src with your company logo file in static/img/.">
+                <h2 data-guide="{{ subsubproduct.name }} — Page Title | file: hub/product_data.py | change: Edit the 'name' field for this subsubproduct in the PRODUCTS list.">{{ subsubproduct.name }}</h2>
+                <p class="intent-tag"
+                   data-guide="Summary Tag | file: hub/product_data.py | change: Edit the 'summary' field for this subsubproduct in the PRODUCTS list.">{{ subsubproduct.summary }}</p>
+                <div class="guide-section">
+                    <button type="button" id="guide-toggle-btn" class="guide-toggle-btn">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>
+                        Customization Guide
+                    </button>
+                </div>
+                <p data-guide="Page Description | file: templates/subsubproduct.html | change: Replace this paragraph with a description of what this specific tool does and how a user should interact with it.">This is a placeholder page for <strong>{{ subsubproduct.name }}</strong>.
+                   Replace this content with a description of what this tool does and how to use it.</p>
+                <div class="guidance-banner"
+                     data-guide="Guidance Banner 1 | file: templates/subsubproduct.html | change: Replace 'Tip 1' text with a helpful tip specific to this tool — e.g. what kinds of questions work best, or how to phrase queries.">
+                    <strong>Tip 1:</strong> Replace this guidance banner with a tip specific to {{ subsubproduct.name }}.
+                </div>
+                <div class="guidance-banner"
+                     data-guide="Guidance Banner 2 | file: templates/subsubproduct.html | change: Replace 'Tip 2' with a second tip — e.g. known limitations, filter usage, or how results are ranked. Remove this block if only one tip is needed.">
+                    <strong>Tip 2:</strong> Add a second tip here — e.g. how to use filters, what kinds of questions work best, or known limitations.
+                </div>
+                <div class="document-request-banner"
+                     data-guide="Data Source Notice | file: templates/subsubproduct.html | change: Replace this banner text with a note about the data source, freshness, or any caveats for this tool. Remove the block entirely if not needed.">
+                    Placeholder notice — describe the data source or any caveats for {{ subsubproduct.name }} here.
+                </div>
+            </div>
+        </div>
+
+        <!-- Typing Indicator -->
+        <div id="typing-indicator" class="typing-indicator hidden">
+            <div class="typing-dots">
+                <span></span><span></span><span></span>
+            </div>
+            <span class="typing-text">Searching and analyzing...</span>
+        </div>
+
+        <!-- Input Area -->
+        <div class="chat-input-container">
+            <div class="input-controls-row">
+
+                <!-- Generic filter placeholder -->
+                <div class="cr-filters-wrapper"
+                     data-guide="Filter Panel | file: templates/subsubproduct.html | change: Replace 'Filter 1' and 'Filter 2' labels and their &lt;option&gt; values with your real filter fields. Wire up the selected values in your API call in the &lt;script&gt; block at the bottom. Remove the whole .cr-filters-wrapper block if no filters are needed.">
+                    <button type="button" id="filters-toggle" class="filters-toggle">
+                        <span class="toggle-icon">&#9662;</span>
+                        Filters
+                        <span id="filter-badge" class="filter-badge hidden">0</span>
+                    </button>
+                    <div id="filters-panel" class="filters-panel hidden">
+                        <div class="filter-row">
+                            <div class="filter-group">
+                                <label for="filter-placeholder-1">Filter 1</label>
+                                <select id="filter-placeholder-1">
+                                    <option value="">All</option>
+                                    <option value="a">Option A</option>
+                                    <option value="b">Option B</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="filter-placeholder-2">Filter 2</label>
+                                <select id="filter-placeholder-2">
+                                    <option value="">All</option>
+                                    <option value="x">Option X</option>
+                                    <option value="y">Option Y</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="filter-actions">
+                            <button type="button" id="clear-filters" class="btn-clear">Clear Filters</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thinking effort selector -->
+                <div class="thinking-effort-selector"
+                     data-guide="Effort Selector | file: templates/subsubproduct.html | change: Remove this block entirely if your backend doesn't support variable reasoning depth. If it does, wire the selected data-effort value into your API call in the &lt;script&gt; block at the bottom.">
+                    <button type="button" class="effort-pill" data-effort="instant" title="Fast answers">
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
+                        Instant
+                    </button>
+                    <button type="button" class="effort-pill active" data-effort="auto" title="Auto depth">
+                        Auto
+                    </button>
+                    <button type="button" class="effort-pill" data-effort="think" title="Extended reasoning">
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 1l2.12 5.47L19.5 8l-5.38 2.12L12 15.5l-2.12-5.38L4.5 8l5.38-2.53L12 1zm-7 13.5l1.06 2.44L8.5 18l-2.44 1.06L5 21.5l-1.06-2.44L1.5 18l2.44-1.06L5 14.5zm11 0l1.06 2.44L19.5 18l-2.44 1.06L16 21.5l-1.06-2.44L12.5 18l2.44-1.06L16 14.5z"/></svg>
+                        Think
+                    </button>
+                </div>
+            </div>
+
+            <form id="chat-form" class="chat-form"
+                  data-guide="Chat Input | file: templates/subsubproduct.html &amp; static/js/ | change: The placeholder text updates automatically from product_data.py. Replace the TODO in the submit handler at the bottom of this file with your real API call.">
+                <textarea
+                    id="chat-input"
+                    name="query"
+                    placeholder="Ask a question about {{ subsubproduct.name }}..."
+                    rows="1"
+                ></textarea>
+                <button type="submit" id="send-btn" class="btn-send" title="Send">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                    </svg>
+                </button>
+            </form>
+        </div>
+
+    </div><!-- /.chat-main -->
+</div><!-- /.chat-container -->
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Placeholder — wire up your chat API here.
+// The SOURCE identifier for this page is: '{{ subsubproduct.url_name }}'
+document.getElementById('filters-toggle').addEventListener('click', function() {
+    var panel = document.getElementById('filters-panel');
+    panel.classList.toggle('hidden');
+    this.querySelector('.toggle-icon').textContent =
+        panel.classList.contains('hidden') ? '▾' : '▴';
+});
+
+document.getElementById('chat-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var input = document.getElementById('chat-input');
+    if (!input.value.trim()) return;
+    // TODO: replace with your actual API call
+    alert('Placeholder: received query "' + input.value + '" for {{ subsubproduct.url_name }}');
+    input.value = '';
+});
+</script>
+{% endblock %}

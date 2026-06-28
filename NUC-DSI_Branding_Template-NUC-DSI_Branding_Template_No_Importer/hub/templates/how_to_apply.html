@@ -1,0 +1,606 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}How to Apply This Template{% endblock %}
+
+{% block extra_head %}
+<style>
+.app-container { overflow-y: auto !important; }
+.main-content  { overflow-y: visible !important; display: block !important; height: auto !important; }
+
+.guide-page { max-width: 880px; margin: 2.5rem auto; padding: 0 1.5rem 5rem; }
+.guide-page h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: .4rem; color: #111317; }
+.guide-intro { color: #4a5568; font-size: 1rem; margin-bottom: 2rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 1.25rem; line-height: 1.7; }
+
+/* Phase headers */
+.phase-header { display: flex; align-items: center; gap: .75rem; margin: 3rem 0 1.5rem; }
+.phase-pill { display: inline-flex; align-items: center; padding: .3rem .9rem; border-radius: 20px; font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.phase-pill.phase-build { background: #ede9fe; color: #5b21b6; }
+.phase-pill.phase-ship  { background: #fef3c7; color: #92400e; }
+.phase-pill.phase-hub   { background: #ecfdf5; color: #065f46; }
+.phase-header h2 { font-size: 1.3rem; font-weight: 700; color: #1a202c; margin: 0; }
+
+/* Steps */
+.guide-step { margin-bottom: 2.25rem; }
+.guide-step-header { display: flex; align-items: center; gap: .75rem; margin-bottom: .65rem; }
+.step-number { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #402491; color: #fff; font-weight: 700; font-size: .85rem; flex-shrink: 0; }
+.step-number.ship { background: #b45309; }
+.step-number.hub  { background: #065f46; }
+.guide-step h3 { font-size: 1.08rem; font-weight: 700; color: #1a202c; margin: 0; }
+.guide-step p  { color: #4a5568; line-height: 1.7; margin-bottom: .65rem; }
+.guide-step ul, .guide-step ol { color: #4a5568; line-height: 1.85; padding-left: 1.4rem; margin-bottom: .65rem; }
+.guide-step li { margin-bottom: .25rem; }
+
+/* Code */
+.guide-code { background: #1a1a2e; color: #e2e8f0; border-radius: 8px; padding: .9rem 1.1rem; font-family: 'Courier New', monospace; font-size: .84rem; line-height: 1.7; overflow-x: auto; margin: .65rem 0; white-space: pre; }
+.guide-code .c-comment { color: #6b7280; }
+.guide-code .c-key     { color: #86efac; }
+.guide-code .c-val     { color: #fbbf24; }
+.guide-code .c-tag     { color: #93c5fd; }
+.guide-code .c-hl      { color: #f0abfc; }
+
+/* Callouts */
+.guide-file { display: inline-block; background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; border-radius: 4px; padding: .1rem .45rem; font-family: monospace; font-size: .81rem; }
+.guide-tip  { background: #f5f3ff; border-left: 4px solid #7c3aed; border-radius: 0 6px 6px 0; padding: .7rem 1rem; margin: .65rem 0; color: #3b0764; font-size: .91rem; line-height: 1.6; }
+.guide-warn { background: #fffbeb; border-left: 4px solid #f59e0b; border-radius: 0 6px 6px 0; padding: .7rem 1rem; margin: .65rem 0; color: #78350f; font-size: .91rem; line-height: 1.6; }
+.guide-info { background: #f0fdf4; border-left: 4px solid #10b981; border-radius: 0 6px 6px 0; padding: .7rem 1rem; margin: .65rem 0; color: #065f46; font-size: .91rem; line-height: 1.6; }
+
+/* Checklist */
+.checklist { list-style: none; padding: 0; margin: .65rem 0; }
+.checklist li { display: flex; align-items: flex-start; gap: .65rem; padding: .55rem 0; border-bottom: 1px solid #f1f5f9; color: #374151; font-size: .93rem; line-height: 1.6; }
+.checklist li:last-child { border-bottom: none; }
+.checklist li::before { content: '☐'; font-size: 1rem; flex-shrink: 0; margin-top: .05rem; color: #9ca3af; }
+
+/* Command reference box */
+.cmd-grid { display: grid; grid-template-columns: auto 1fr; gap: .3rem 1.2rem; margin: .65rem 0; align-items: baseline; }
+.cmd-grid code { font-family: 'Courier New', monospace; font-size: .82rem; background: #1a1a2e; color: #86efac; padding: .15rem .45rem; border-radius: 4px; white-space: nowrap; }
+.cmd-grid span { font-size: .88rem; color: #4a5568; line-height: 1.5; }
+
+/* Architecture diagram */
+.arch-diagram { display: flex; flex-direction: column; gap: 0; margin: 1rem 0; }
+.arch-row { display: flex; align-items: stretch; gap: 0; }
+.arch-box { flex: 1; border: 1.5px solid #e2e8f0; border-radius: 6px; padding: .6rem .9rem; background: #f8fafc; }
+.arch-box.hub-level { border-color: #a7f3d0; background: #ecfdf5; }
+.arch-box.app-level { border-color: #c7d2fe; background: #f5f3ff; }
+.arch-box.sub-level { border-color: #fed7aa; background: #fff7ed; }
+.arch-box-title { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #6b7280; margin-bottom: .2rem; }
+.arch-box-name  { font-size: .95rem; font-weight: 600; color: #1a202c; }
+.arch-box-note  { font-size: .78rem; color: #6b7280; margin-top: .15rem; }
+.arch-arrow { display: flex; align-items: center; justify-content: center; width: 2rem; flex-shrink: 0; color: #9ca3af; font-size: .85rem; }
+
+/* TOC */
+.guide-toc { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.1rem 1.4rem; margin-bottom: 2rem; }
+.guide-toc h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: #718096; margin-bottom: .6rem; }
+.guide-toc ol { padding-left: 1.2rem; margin: 0; column-count: 2; column-gap: 2rem; }
+.guide-toc li { margin-bottom: .25rem; break-inside: avoid; }
+.guide-toc a  { color: #402491; text-decoration: none; font-size: .9rem; }
+.guide-toc a:hover { text-decoration: underline; }
+.guide-toc .toc-phase { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #94a3b8; margin: .6rem 0 .2rem; column-span: all; }
+
+.guide-divider { border: none; border-top: 1px solid #e2e8f0; margin: 2rem 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="guide-page">
+
+    <h1>How to Apply This Template</h1>
+    <p class="guide-intro">
+        This template is a branded Django shell — header, nav, home page cards, and hub pages — ready to fill with your own tools and data.
+        <strong>Phase 1</strong> walks you through customizing and building out your content from scratch or from an existing project.
+        <strong>Phase 2</strong> covers what to clean up before the app goes to any audience outside your team.
+        <strong>Phase 3</strong> explains how the DSI Applet Hub works and how to get your app's URL registered there so users can reach it from the central portal.
+    </p>
+
+    <nav class="guide-toc" aria-label="Contents">
+        <h3>Contents</h3>
+        <ol>
+            <div class="toc-phase">Phase 1 — Build</div>
+            <li><a href="#step1">Name your products</a></li>
+            <li><a href="#step2">Set your app identity</a></li>
+            <li><a href="#step3">Wire up views &amp; URLs</a></li>
+            <li><a href="#step4">Inherit base.html</a></li>
+            <li><a href="#step5">Add a brand-new app</a></li>
+            <li><a href="#step6">Models &amp; database</a></li>
+            <li><a href="#step7">Header &amp; footer text</a></li>
+            <li><a href="#step8">Adding styles</a></li>
+            <li><a href="#cmds">Day-to-day commands</a></li>
+            <div class="toc-phase">Phase 2 — Ship</div>
+            <li><a href="#step9">Remove dev scaffolding</a></li>
+            <li><a href="#step10">Harden settings</a></li>
+            <div class="toc-phase">Phase 3 — DSI Applet Hub</div>
+            <li><a href="#step11">How the hub works</a></li>
+            <li><a href="#step12">Get your URL registered</a></li>
+        </ol>
+    </nav>
+
+
+    <!-- ═══════════════════════════════════════════════════ PHASE 1 -->
+    <div class="phase-header" id="phase1">
+        <span class="phase-pill phase-build">Phase 1</span>
+        <h2>Build</h2>
+    </div>
+
+    <!-- Step 1 -->
+    <div class="guide-step" id="step1">
+        <div class="guide-step-header">
+            <span class="step-number">1</span>
+            <h3>Name your products in <span class="guide-file">hub/product_data.py</span></h3>
+        </div>
+        <p>
+            This is the single source of truth for everything in the nav bar and home page cards.
+            Edit it first — the nav items, home page headings, hub pages, and subsubproduct subnav all read from this file automatically.
+            Nothing else in the template needs to change when you rename a product.
+        </p>
+        <div class="guide-code"><span class="c-comment"># hub/product_data.py</span>
+PRODUCTS = [
+    {
+        <span class="c-key">"name"</span>: <span class="c-val">"Your Product Name"</span>,       <span class="c-comment"># nav item + home page heading</span>
+        <span class="c-key">"url_name"</span>: <span class="c-val">"subproduct1"</span>,            <span class="c-comment"># must match name= in urls.py</span>
+        <span class="c-key">"description"</span>: <span class="c-val">"Short description."</span>,   <span class="c-comment"># subtitle under heading</span>
+        <span class="c-key">"subproducts"</span>: [
+            {
+                <span class="c-key">"name"</span>: <span class="c-val">"Tool Name"</span>,           <span class="c-comment"># card title + page heading</span>
+                <span class="c-key">"url_name"</span>: <span class="c-val">"subsubproduct1"</span>,    <span class="c-comment"># must match name= in urls.py</span>
+                <span class="c-key">"summary"</span>: <span class="c-val">"One-line summary."</span>, <span class="c-comment"># card description text</span>
+            },
+        ],
+    },
+]</div>
+        <div class="guide-tip">
+            Keep <code>url_name</code> values lowercase with no spaces — they must exactly match the <code>name=</code> argument in <span class="guide-file">hub/urls.py</span>.
+            That's how templates build links: <code>{% verbatim %}{% url 'subsubproduct1' %}{% endverbatim %}</code>.
+        </div>
+        <p>
+            The template ships with 3 products and 17 subsubproducts as placeholders. Delete or replace however many you need —
+            there's no minimum or maximum. The home page cards and hub pages regenerate automatically based on what's in the list.
+        </p>
+    </div>
+
+    <hr class="guide-divider">
+
+    <!-- Step 2 -->
+    <div class="guide-step" id="step2">
+        <div class="guide-step-header">
+            <span class="step-number">2</span>
+            <h3>Set your app identity</h3>
+        </div>
+        <p>
+            The <strong>Entergy company branding stays as-is</strong> — logo, colors, and fonts are shared across all DSI apps by design.
+            What you're changing here is your <em>app's</em> identity: its name, icon, and subtitle.
+            Turn on <strong>Dev ▼ → Customization Guide</strong> and hover any element to see the exact file and attribute to change.
+        </p>
+        <ul>
+            <li><strong>App name</strong> — search <span class="guide-file">base.html</span> and <span class="guide-file">home.html</span> for <code>[App Name]</code> and replace with your application's name everywhere it appears.</li>
+            <li><strong>App icon</strong> — replace the <code>?</code> SVG placeholder in <span class="guide-file">base.html</span> (<code>.app-logo-column</code>)
+                and <span class="guide-file">home.html</span> (<code>.app-logo-badge</code>) with an <code>&lt;img&gt;</code> tag pointing to your app's icon file in <span class="guide-file">hub/img/</span>.</li>
+            <li><strong>Header subtitle</strong> — the <em>Data Strategy &amp; Innovation</em> text below the app name identifies your team. Update it in <span class="guide-file">base.html</span> if your team is named differently.</li>
+            <li><strong>Favicon</strong> — optionally overwrite <code>favicon.ico</code> and the PNG variants in <span class="guide-file">hub/img/</span> with an icon specific to your app. The Entergy favicon works fine if you don't have one.</li>
+        </ul>
+        <div class="guide-info">
+            The Entergy logo files (<code>EntergyLogo_MAIN_White.png</code>, <code>EntergyLogo_MAIN_Color.png</code>) should <strong>not</strong> be replaced.
+            Every DSI app uses the same company logo — consistent branding across the hub is the whole point of this template.
+        </div>
+    </div>
+
+    <hr class="guide-divider">
+
+    <!-- Step 3 -->
+    <div class="guide-step" id="step3">
+        <div class="guide-step-header">
+            <span class="step-number">3</span>
+            <h3>Wire up your views and URLs</h3>
+        </div>
+        <p>Each page needs a view in <span class="guide-file">hub/views.py</span> and a URL entry in <span class="guide-file">hub/urls.py</span>.
+           Pass <code>active_product</code> from the view to highlight the correct nav item.</p>
+        <div class="guide-code"><span class="c-comment"># hub/views.py</span>
+<span class="c-key">def</span> my_tool(request):
+    <span class="c-key">return</span> render(request, <span class="c-val">'my_tool.html'</span>, {
+        <span class="c-val">'active_product'</span>: <span class="c-val">'subproduct1'</span>,  <span class="c-comment"># matches url_name in product_data.py</span>
+    })</div>
+        <div class="guide-code"><span class="c-comment"># hub/urls.py  — add inside urlpatterns = [...]</span>
+path(<span class="c-val">'my-tool/'</span>, views.my_tool, <span class="c-key">name</span>=<span class="c-val">'subsubproduct1'</span>),</div>
+        <p>If all your tools share the same generic card layout, you don't need a separate view per page.
+           Just add the <code>path()</code> entry pointing at the existing <code>subsubproduct_view</code> and fill in <span class="guide-file">product_data.py</span>.
+           Only write a new view when a tool needs a genuinely different template.</p>
+        <div class="guide-tip">
+            The <code>name=</code> in <span class="guide-file">urls.py</span> must exactly match the <code>url_name</code> in <span class="guide-file">product_data.py</span>.
+            If they drift apart you'll get a <code>NoReverseMatch</code> error when Django tries to build the nav links.
+        </div>
+    </div>
+
+    <hr class="guide-divider">
+
+    <!-- Step 4 -->
+    <div class="guide-step" id="step4">
+        <div class="guide-step-header">
+            <span class="step-number">4</span>
+            <h3>Apply <span class="guide-file">base.html</span> to your existing templates</h3>
+        </div>
+        <p>If you have existing HTML pages, wrap them using Django's template inheritance.
+           Replace the entire <code>&lt;!DOCTYPE&gt;…&lt;/html&gt;</code> wrapper with an <code>{% verbatim %}{% extends %}{% endverbatim %}</code> declaration and a content block.
+           The header, nav, footer, CSS, and JS are all inherited automatically.</p>
+        <div class="guide-code"><span class="c-comment">&lt;!-- Before: standalone HTML file --&gt;</span>
+<span class="c-tag">&lt;!DOCTYPE html&gt;
+&lt;html&gt;&lt;head&gt;</span>...<span class="c-tag">&lt;/head&gt;
+&lt;body&gt;</span>  &lt;!-- your content --&gt;  <span class="c-tag">&lt;/body&gt;
+&lt;/html&gt;</span></div>
+        <div class="guide-code"><span class="c-comment">&lt;!-- After: inheriting from base.html --&gt;</span>
+{% verbatim %}{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Page Title — [App Name]{% endblock %}
+
+{% block content %}
+  <!-- your content here, unchanged -->
+{% endblock %}{% endverbatim %}</div>
+        <p>If your existing page loads its own CSS or JS, move those into the appropriate blocks
+           so they don't conflict with the base stylesheet:</p>
+        <div class="guide-code">{% verbatim %}{% block extra_head %}
+  &lt;link rel="stylesheet" href="{% static 'css/my-page.css' %}"&gt;
+{% endblock %}
+
+{% block extra_scripts %}
+  &lt;script src="{% static 'js/my-page.js' %}"&gt;&lt;/script&gt;
+{% endblock %}{% endverbatim %}</div>
+        <div class="guide-tip">
+            Your page-specific CSS file lives in <span class="guide-file">hub/css/</span> — Django serves anything under <span class="guide-file">hub/</span> as a static file because of <code>STATICFILES_DIRS = [BASE_DIR / 'hub']</code> in settings.
+        </div>
+    </div>
+
+    <hr class="guide-divider">
+
+    <!-- Step 5 -->
+    <div class="guide-step" id="step5">
+        <div class="guide-step-header">
+            <span class="step-number">5</span>
+            <h3>Add a brand-new Django app</h3>
+        </div>
+        <p>
+            If you're starting a feature from scratch rather than importing an existing one, use Django's app scaffolding.
+            Run this from the project root (where <span class="guide-file">manage.py</span> lives):
+        </p>
+        <div class="guide-code">.venv\Scripts\python manage.py startapp <span class="c-val">myapp</span></div>
+        <p>That creates a <span class="guide-file">myapp/</span> folder with the standard Django files. Then wire it in:</p>
+        <ol>
+            <li>
+                <strong>Register it</strong> — add <code>'myapp'</code> to <code>INSTALLED_APPS</code> in <span class="guide-file">hub/settings.py</span>.
+            </li>
+            <li>
+                <strong>Create a view</strong> — open <span class="guide-file">myapp/views.py</span> and write your first view function.
+            </li>
+            <li>
+                <strong>Create URLs</strong> — create <span class="guide-file">myapp/urls.py</span> and define your URL patterns.
+                Set <code>app_name</code> at the top for namespacing (good practice — keeps your URLs clean and collision-free, see Phase 3):
+                <div class="guide-code"><span class="c-comment"># myapp/urls.py</span>
+<span class="c-key">from</span> django.urls <span class="c-key">import</span> path
+<span class="c-key">from</span> . <span class="c-key">import</span> views
+
+<span class="c-hl">app_name = <span class="c-val">'myapp'</span></span>   <span class="c-comment"># namespace — use {&#37; url 'myapp:view_name' &#37;} in templates</span>
+
+urlpatterns = [
+    path(<span class="c-val">''</span>, views.index, <span class="c-key">name</span>=<span class="c-val">'index'</span>),
+    path(<span class="c-val">'detail/'</span>, views.detail, <span class="c-key">name</span>=<span class="c-val">'detail'</span>),
+]</div>
+            </li>
+            <li>
+                <strong>Include it in hub/urls.py</strong>:
+                <div class="guide-code"><span class="c-comment"># hub/urls.py</span>
+<span class="c-key">from</span> django.urls <span class="c-key">import</span> path, include
+
+urlpatterns = [
+    ...
+    path(<span class="c-val">'myapp/'</span>, include(<span class="c-val">'myapp.urls'</span>)),  <span class="c-comment"># add this</span>
+]</div>
+            </li>
+            <li>
+                <strong>Create templates</strong> — add your HTML files to <span class="guide-file">myapp/templates/myapp/</span>
+                (Django's app template loader finds them there automatically because <code>APP_DIRS: True</code> is set).
+                Each one should start with <code>{% verbatim %}{% extends 'base.html' %}{% endverbatim %}</code>.
+            </li>
+            <li>
+                <strong>Add to product_data.py</strong> — register the app as a subproduct (or its views as subsubproducts) so it appears in the nav and home page cards.
+            </li>
+        </ol>
+        <div class="guide-tip">
+            Put app-specific static files in <span class="guide-file">myapp/static/myapp/</span> (i.e., namespaced under the app name).
+            This prevents filename collisions when multiple apps are merged into the hub later.
+        </div>
+    </div>
+
+    <hr class="guide-divider">
+
+    <!-- Step 6 -->
+    <div class="guide-step" id="step6">
+        <div class="guide-step-header">
+            <span class="step-number">6</span>
+            <h3>Models and the database</h3>
+        </div>
+        <p>
+            If your app stores data, define it in <span class="guide-file">myapp/models.py</span>.
+            Every time you add or change a model, run two commands to update the database schema:
+        </p>
+        <div class="guide-code"><span class="c-comment"># 1. Generate the migration file (run after every model change)</span>
+.venv\Scripts\python manage.py makemigrations
+
+<span class="c-comment"># 2. Apply migrations to the database</span>
+.venv\Scripts\python manage.py migrate</div>
+        <p>A basic model looks like this:</p>
+        <div class="guide-code"><span class="c-comment"># myapp/models.py</span>
+<span class="c-key">from</span> django.db <span class="c-key">import</span> models
+
+<span class="c-key">class</span> Report(models.Model):
+    title      = models.CharField(max_length=<span class="c-val">200</span>)
+    body       = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=<span class="c-val">True</span>)
+
+    <span class="c-key">def</span> __str__(self):
+        <span class="c-key">return</span> self.title</div>
+        <p>To manage records through the built-in admin panel, register the model:</p>
+        <div class="guide-code"><span class="c-comment"># myapp/admin.py</span>
+<span class="c-key">from</span> django.contrib <span class="c-key">import</span> admin
+<span class="c-key">from</span> .models <span class="c-key">import</span> Report
+
+admin.site.register(Report)</div>
+        <p>Then create yourself an admin account and visit <code>/admin/</code>:</p>
+        <div class="guide-code">.venv\Scripts\python manage.py createsuperuser</div>
+        <div class="guide-warn">
+            Never edit or delete an already-applied migration file. If you need to undo a schema change, create a new migration that reverses it. Migration files are your database's version history.
+        </div>
+    </div>
+
+    <hr class="guide-divider">
+
+    <!-- Step 7 -->
+    <div class="guide-step" id="step7">
+        <div class="guide-step-header">
+            <span class="step-number">7</span>
+            <h3>Update the header and footer text</h3>
+        </div>
+        <p>A few placeholder labels in <span class="guide-file">hub/templates/base.html</span> still need your content.
+           Use <strong>Dev ▼ → Customization Guide</strong> to hover any element and jump to the right line.</p>
+        <ul>
+            <li><strong>Header subtitle</strong> — replace <em>Data Strategy &amp; Innovation</em> with your team name, or remove the <code>&lt;span class="header-subtitle"&gt;</code> element entirely.</li>
+            <li><strong>Button 2</strong> — the feedback/action placeholder. Wire it to your feedback endpoint in <span class="guide-file">hub/js/feedback.js</span>, or delete the entire <code>&lt;button id="general-feedback-btn"&gt;</code> block.</li>
+            <li><strong>Log in / Log out</strong> — already wired to Django's built-in auth. When SSO is ready, replace <code>request.user.is_authenticated</code> with your SSO session check.</li>
+            <li><strong>Disclaimer banner</strong> — replace the placeholder text with your actual disclaimer, or delete the <code>.disclaimer-banner</code> block and its inline <code>&lt;script&gt;</code> below it.</li>
+            <li><strong>Footer</strong> — update <code>[App Name]</code>, the team name, and "Powered by AWS Bedrock" to match your stack.</li>
+        </ul>
+    </div>
+
+    <hr class="guide-divider">
+
+    <!-- Step 8 -->
+    <div class="guide-step" id="step8">
+        <div class="guide-step-header">
+            <span class="step-number">8</span>
+            <h3>Adding styles</h3>
+        </div>
+        <p>
+            <strong>Use <span class="guide-file">hub/css/style.css</span> as much as possible before writing any new CSS.</strong>
+            It already covers cards, buttons, headers, tables, modals, form inputs, and layout containers.
+            Reusing those classes keeps every DSI app visually consistent and means your pages fit naturally when merged into the hub.
+        </p>
+        <p>
+            Only write new CSS when <span class="guide-file">style.css</span> genuinely doesn't cover what you need — a specialized data table layout, a custom chart container, a unique widget.
+            When you do, match the existing design language: same color palette (<code>#402491</code> purple, <code>#1a1a2e</code> dark, neutral grays), same border-radius and spacing scale, same font stack.
+        </p>
+        <ul>
+            <li><strong>Page-specific styles</strong> — add a CSS file to <span class="guide-file">hub/css/</span> (or <span class="guide-file">myapp/static/myapp/</span> for app-specific files) and include it via <code>{% verbatim %}{% block extra_head %}{% endverbatim %}</code> in that page's template only. Don't edit <span class="guide-file">style.css</span> for one-page overrides — keep global and local styles separate so changes don't cascade across every page.</li>
+            <li><strong>Card grid density</strong> — if you need more or fewer cards per row, override <code>.hub-card-grid</code>'s <code>grid-template-columns</code> in your page-specific stylesheet rather than in <span class="guide-file">style.css</span>.</li>
+            <li><strong>App-specific static files</strong> — put your app's CSS and JS under <span class="guide-file">myapp/static/myapp/</span> (namespaced) and reference them as <code>{% verbatim %}{% static 'myapp/css/myapp.css' %}{% endverbatim %}</code>. Namespacing prevents filename collisions with other apps and keeps your deployment clean.</li>
+        </ul>
+        <div class="guide-tip">
+            Before writing a new CSS class, search <span class="guide-file">style.css</span> for what you need. Common patterns like <code>.card</code>, <code>.btn-primary</code>, <code>.modal-panel</code>, and <code>.hub-card-grid</code> are already there.
+            A new page that reuses existing classes needs zero new CSS and looks right immediately.
+        </div>
+    </div>
+
+    <hr class="guide-divider">
+
+    <!-- Commands reference -->
+    <div class="guide-step" id="cmds">
+        <div class="guide-step-header">
+            <span class="step-number" style="background:#374151;">⌘</span>
+            <h3>Day-to-day manage.py commands</h3>
+        </div>
+        <p>Run these from the project root (where <span class="guide-file">manage.py</span> lives). Always prefix with <code>.venv\Scripts\python</code> to use the project's virtual environment.</p>
+        <div class="cmd-grid">
+            <code>runserver</code>          <span>Start the dev server at <code>http://localhost:8000</code>. Or just double-click <span class="guide-file">template_tools\server_start.bat</span>.</span>
+            <code>makemigrations</code>     <span>Generate migration files after any model change. Run before <code>migrate</code>.</span>
+            <code>migrate</code>            <span>Apply pending migrations to the database. Run after <code>makemigrations</code> and after first setup.</span>
+            <code>createsuperuser</code>    <span>Create an admin account so you can use <code>/admin/</code>.</span>
+            <code>shell</code>              <span>Open an interactive Python shell with Django loaded — useful for testing queries and one-off data fixes.</span>
+            <code>collectstatic</code>      <span>Copy all static files to <code>STATIC_ROOT</code>. Only needed when deploying to a production server.</span>
+            <code>check</code>              <span>Run Django's system checks without starting the server — catches misconfigured settings and missing migrations.</span>
+            <code>dbshell</code>            <span>Open a direct SQL shell to the database (sqlite3 in dev, psql in prod).</span>
+        </div>
+    </div>
+
+
+    <!-- ═══════════════════════════════════════════════════ PHASE 2 -->
+    <div class="phase-header" id="phase2">
+        <span class="phase-pill phase-ship">Phase 2</span>
+        <h2>Ship</h2>
+    </div>
+    <p style="color:#4a5568;margin-bottom:1.75rem;line-height:1.7;">
+        Before you hand the app to anyone outside your team, remove the developer scaffolding and tighten the settings.
+        None of it breaks anything if left in, but it adds noise for end users and exposes configuration details you don't want public.
+    </p>
+
+    <!-- Step 9 -->
+    <div class="guide-step" id="step9">
+        <div class="guide-step-header">
+            <span class="step-number ship">9</span>
+            <h3>Remove the developer scaffolding</h3>
+        </div>
+        <p>Everything below is a template helper tool. Delete each block from <span class="guide-file">hub/templates/base.html</span> when you no longer need it.</p>
+        <ul class="checklist">
+            <li><div><strong>Dev Tools menu</strong> — delete <code>&lt;div id="dev-tools-wrap"&gt;…&lt;/div&gt;</code> and its companion <code>&lt;script&gt;</code> block (the one that wires up <code>dev-tools-btn</code>). Also remove the <code>/* Dev Tools Dropdown */</code> CSS section from the <code>&lt;style&gt;</code> block.</div></li>
+            <li><div><strong>Customization Guide tooltips</strong> — remove all <code>data-guide="…"</code> attributes from every template. They're harmless but add HTML noise. A find-and-replace across <span class="guide-file">hub/templates/</span> handles them all. Then remove the <code>&lt;script src="guide.js"&gt;</code> line and delete <span class="guide-file">hub/js/guide.js</span>.</div></li>
+            <li><div><strong>Django Reference modal</strong> — delete <code>&lt;div id="django-ref-modal"&gt;…&lt;/div&gt;</code> and the <code>&lt;script&gt;</code> block containing <code>var TIPS={</code>. Also remove the <code>/* Django Reference Modal */</code> CSS block.</div></li>
+            <li><div><strong>Template Tutorial tour</strong> — delete <code>&lt;div id="tourOverlay"&gt;</code>, <code>&lt;div id="tourCard"&gt;</code>, and the <code>&lt;script&gt;</code> block containing <code>TOUR_STEPS</code>. Also remove the <code>/* Template Tutorial Tour */</code> CSS block.</div></li>
+            <li><div><strong>How to Apply link &amp; page</strong> — remove the <code>&lt;div class="guide-section"&gt;</code> block from <span class="guide-file">home.html</span>, delete the <span class="guide-file">how_to_apply.html</span> template, and remove its <code>path()</code> entry from <span class="guide-file">hub/urls.py</span> and its view from <span class="guide-file">hub/views.py</span>.</div></li>
+        </ul>
+    </div>
+
+    <hr class="guide-divider">
+
+    <!-- Step 10 -->
+    <div class="guide-step" id="step10">
+        <div class="guide-step-header">
+            <span class="step-number ship">10</span>
+            <h3>Harden settings before going live</h3>
+        </div>
+        <p>Open <span class="guide-file">hub/settings.py</span> and make these changes before deploying to any shared or production environment.</p>
+        <ul class="checklist">
+            <li><div><strong>Secret key</strong> — replace the insecure default. Generate a real one:<br>
+                <code style="font-size:.81rem;background:#f1f5f9;padding:2px 6px;border-radius:3px;">python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"</code><br>
+                Store it in an environment variable — never commit it to source control.</div></li>
+            <li><div><strong>DEBUG = False</strong> — disables the detailed error page that leaks code paths and settings to anyone who triggers a 500. Requires <code>ALLOWED_HOSTS</code> to be set or Django will refuse to start.</div></li>
+            <li><div><strong>ALLOWED_HOSTS</strong> — add your actual hostname(s), e.g. <code>['myapp.entergy.com']</code>. Remove <code>localhost</code> and <code>127.0.0.1</code> unless you need local access alongside prod.</div></li>
+            <li><div><strong>Database</strong> — <code>db.sqlite3</code> is fine for local dev and low-traffic internal tools. Switch to PostgreSQL for anything with concurrent writes, real backups, or multiple server processes.</div></li>
+            <li><div><strong>Static files</strong> — run <code>python manage.py collectstatic</code> and serve the output via your web server. Django's dev server should not serve static files in production.</div></li>
+        </ul>
+        <div class="guide-warn">
+            <strong>Never deploy with <code>DEBUG = True</code> or the default <code>SECRET_KEY</code>.</strong>
+            Both are intentionally insecure in this template so you can run it immediately out of the box — they must be replaced before the app is accessible to anyone outside your machine.
+        </div>
+    </div>
+
+
+    <!-- ═══════════════════════════════════════════════════ PHASE 3 -->
+    <div class="phase-header" id="phase3">
+        <span class="phase-pill phase-hub">Phase 3</span>
+        <h2>DSI Applet Hub</h2>
+    </div>
+    <p style="color:#4a5568;margin-bottom:1.75rem;line-height:1.7;">
+        Your standalone app stays exactly that — a standalone deployed Django project.
+        The <strong>DSI Applet Hub</strong> is a separate central portal that links out to every team's app by URL.
+        This section explains how the hub works and what you need to do to get your app listed there.
+    </p>
+
+    <!-- Step 11 -->
+    <div class="guide-step" id="step11">
+        <div class="guide-step-header">
+            <span class="step-number hub">11</span>
+            <h3>How the hub architecture works</h3>
+        </div>
+        <p>The hub is itself built from this same template — just operating at a higher level.
+           Where your standalone app has <em>products</em> and <em>subsubproducts</em>, the hub has <em>applets</em> (one per team) and their <em>tools</em> (the cards you see on each applet's hub page).
+           Each card in the hub is simply a link pointing to your app's deployed URL — your code stays in your own repo and on your own server.</p>
+
+        <div class="arch-diagram">
+            <div class="arch-row">
+                <div class="arch-box hub-level">
+                    <div class="arch-box-title">Hub Level</div>
+                    <div class="arch-box-name">DSI Applet Hub</div>
+                    <div class="arch-box-note">Home page — one card per team's applet</div>
+                </div>
+            </div>
+            <div class="arch-row" style="justify-content:center;padding:.3rem 0;">
+                <div style="text-align:center;color:#9ca3af;font-size:.8rem;">▼ each card links out to a deployed standalone app</div>
+            </div>
+            <div class="arch-row" style="gap:.75rem;">
+                <div class="arch-box app-level">
+                    <div class="arch-box-title">Your app (deployed)</div>
+                    <div class="arch-box-name">myapp.entergy.com</div>
+                    <div class="arch-box-note">Your own Django project, own server</div>
+                </div>
+                <div class="arch-box app-level" style="opacity:.45;">
+                    <div class="arch-box-title">Another team's app</div>
+                    <div class="arch-box-name">theirapp.entergy.com</div>
+                    <div class="arch-box-note">Their own Django project, own server</div>
+                </div>
+            </div>
+            <div class="arch-row" style="justify-content:flex-start;padding:.3rem 0;">
+                <div style="text-align:left;color:#9ca3af;font-size:.8rem;width:50%;">▼ each app has its own internal pages</div>
+            </div>
+            <div class="arch-row" style="gap:.5rem;">
+                <div class="arch-box sub-level">
+                    <div class="arch-box-title">Page</div>
+                    <div class="arch-box-name">Tool 1</div>
+                </div>
+                <div class="arch-box sub-level">
+                    <div class="arch-box-title">Page</div>
+                    <div class="arch-box-name">Tool 2</div>
+                </div>
+                <div class="arch-box sub-level">
+                    <div class="arch-box-title">Page</div>
+                    <div class="arch-box-name">Tool 3</div>
+                </div>
+                <div class="arch-box sub-level" style="opacity:.3;flex:.4;">
+                    <div class="arch-box-title">…</div>
+                </div>
+            </div>
+        </div>
+
+        <p style="margin-top:1rem;">
+            In practical terms: the hub administrator adds an entry to <span class="guide-file">product_data.py</span> in the hub
+            with your app's name, description, and deployed URL.
+            That's it — your app appears as a card on the hub's home page, and clicking it takes users straight to your deployed app.
+        </p>
+        <div class="guide-info">
+            Your code never lives inside the hub's repository. Each team owns and deploys their own standalone Django project.
+            The hub is just the directory that points users to where everything lives.
+        </div>
+    </div>
+
+    <hr class="guide-divider">
+
+    <!-- Step 12 -->
+    <div class="guide-step" id="step12">
+        <div class="guide-step-header">
+            <span class="step-number hub">12</span>
+            <h3>Get your URL registered in the hub</h3>
+        </div>
+        <p>
+            Once your app is deployed, getting it listed in the DSI Applet Hub is a one-step process:
+            the hub administrator adds your app as an entry in the hub's <span class="guide-file">product_data.py</span>.
+            To make that as smooth as possible, have the following ready.
+        </p>
+        <ul class="checklist">
+            <li><div>
+                <strong>A stable deployed URL.</strong>
+                Your app needs to be accessible at a URL the hub can link to (e.g. <code>https://myapp.entergy.com</code>).
+                Coordinate with your infrastructure team for an internal hostname or AWS deployment before requesting hub registration.
+            </div></li>
+            <li><div>
+                <strong>An app name and short description.</strong>
+                The hub administrator needs a display name for your card (e.g. <em>"PMRT — Performance Metrics &amp; Reporting Tool"</em>)
+                and a one-sentence description that tells users what your app does.
+                These go directly into <span class="guide-file">product_data.py</span> on the hub.
+            </div></li>
+            <li><div>
+                <strong>A list of your tool URLs (optional but useful).</strong>
+                If your app has multiple discrete tools, you can provide individual URLs for each one.
+                The hub administrator can create sub-cards on your applet's page pointing directly to each tool,
+                so users don't have to navigate through your app's home page to reach a specific feature.
+            </div></li>
+            <li><div>
+                <strong>Keep your internal links relative.</strong>
+                Every <code>href</code> and <code>src</code> in your templates should use
+                <code>{% verbatim %}{% url %}{% endverbatim %}</code> or <code>{% verbatim %}{% static %}{% endverbatim %}</code>
+                — never hardcoded strings like <code>href="/my-tool/"</code>.
+                This keeps your app working correctly at whatever domain it ends up deployed on.
+            </div></li>
+            <li><div>
+                <strong>SSO / authentication alignment.</strong>
+                If the hub uses SSO and your app will eventually share that SSO, make sure your login flow
+                doesn't conflict. If your app manages its own auth for now, that's fine — users will log in
+                separately when they follow the hub link to your app.
+            </div></li>
+            <li><div>
+                <strong>Maintain a <span class="guide-file">requirements.txt</span>.</strong>
+                Keep it current in your repo so whoever deploys or maintains your server can reproduce the environment cleanly.
+            </div></li>
+        </ul>
+        <div class="guide-info">
+            There is no code to merge, no PR to open against the hub repo, and no shared Django project to worry about.
+            Your app ships on its own. The hub just needs a name, a description, and a URL.
+        </div>
+    </div>
+
+
+</div>
+{% endblock %}

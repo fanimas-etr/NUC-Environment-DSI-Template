@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Sign In{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width:400px;margin:80px auto;">
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <h4 class="mb-4 text-center">Sign In</h4>
+
+            {% if form.errors %}
+            <div class="alert alert-danger py-2">
+                Invalid username or password. Please try again.
+            </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next }}">
+
+                <div class="mb-3">
+                    <label for="id_username" class="form-label">Username</label>
+                    <input type="text" name="username" id="id_username"
+                           class="form-control" autofocus autocomplete="username" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_password" class="form-label">Password</label>
+                    <input type="password" name="password" id="id_password"
+                           class="form-control" autocomplete="current-password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Sign In</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} - [App Name]{% endblock %}
+
+{% block content %}
+<div class="hub-page">
+    <div class="hub-container">
+        <div class="hub-header">
+            <h1 class="hub-title">{{ product.name }}</h1>
+            <p class="hub-subtitle">{{ product.description }}</p>
+        </div>
+        {% include '_hub_cards.html' with subproducts=product.subproducts %}
+    </div>
+</div>
+{% endblock %}
